@@ -2,10 +2,10 @@
 
 Save failed deliveries on WhatsApp — India AI Open Round 2 (Forward Deployed Engineer · Build).
 
-When a delivery fails (NDR), this system opens a WhatsApp conversation with the customer **in their language** (English / Hinglish / Hindi / Tamil), specific to the **failure reason** (incomplete address, wrong address, customer unavailable, phone unreachable, COD refusal, gate/security, reschedule, refused), collects the fix (corrected address/PIN or preferred day/time or gate instructions), writes the outcome back to the **TMS** idempotently, and gives ops a console with filters, conversation view, human takeover and metrics. Safety is built in: PII masking, no refund/discount promises, STOP opt-out.
+When a delivery fails (NDR), this system opens a WhatsApp conversation (catch-all) the customer **in their language** (English / Hinglish / Hindi / Tamil), specific to the **failure reason** (incomplete address, wrong address, customer unavailable, phone unreachable, COD refusal, gate/security, reschedule, refused), collects the fix (corrected address/PIN or preferred day/time or gate instructions), writes the outcome back to the **TMS** idempotently, and gives ops a console with filters, conversation view, human takeover and metrics. Safety is built in: PII masking, no refund/discount promises, STOP opt-out.
 
 ## Attestation
-This public repository was created after 21 Dec 2026 for India AI Open Round 2. This README and `ARCHITECTURE.md` describe the submitted system. The live link works without the user present. When no TMS credentials are configured, a deterministic built-in TMS sandbox serves demo NDR cases; set `TMS_BASE_URL`/`TMS_API_KEY` to run against the real TMS sandbox with the same code path.
+This public repository was created after 21 Dec 2026 for India AI Open Round 2. This README and `ARCHITECTURE.md` describe the submitted system. The live link works (catch-all)out the user present. When no TMS credentials are configured, a deterministic built-in TMS sandbox serves demo NDR cases; set `TMS_BASE_URL`/`TMS_API_KEY` to run against the real TMS sandbox with the same code path.
 
 ## Mandatory coverage
 - **M1** `docs/discovery.md`
@@ -37,7 +37,7 @@ npm test         # unit + endpoint tests
 No dependencies to install (Node ≥ 18).
 
 ## Deploy
-Vercel-ready: static console from `public/`, API as serverless function `api/index.js` with `/api/*` rewrite in `vercel.json`. Also runs on any Node host via `npm start`.
+Vercel-ready: static console from `public/`, API as serverless function `api/[...path].js` (catch-all) `API` `. `. Also runs on any Node host via `npm start`.
 
 ## Configuration
 See `.env.example`: `TMS_BASE_URL`, `TMS_API_KEY`, `TMS_TIMEOUT_MS`, `TMS_MAX_RETRIES`, `TMS_RATE_LIMIT_PER_SEC`, `PORT`.

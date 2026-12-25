@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: dellivery-ndr-rescue
+    env: node
+    plan: free
+    buildCommand: echo "no build needed"
+    startCommand: npm start
+    healthCheckPath: /api/health

@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dellivery NDR Rescue — Ops Console</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#07111f;color:#eaf2ff}
+header{padding:22px 28px;background:linear-gradient(120deg,#06281f,#0a2a4a);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{margin:0;font-size:30px}h1 span{color:#25d366}.sub{opacity:.8;margin-top:4px}
+button,select,input{border:1px solid #29435f;background:#10233a;color:#eaf2ff;border-radius:10px;padding:10px 12px}
+button{cursor:pointer;background:#128c4a;border-color:#128c4a;font-weight:700}button.secondary{background:#10233a}
+main{padding:20px 28px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.card{background:#0d1d31;border:1px solid #1e3854;border-radius:16px;padding:16px}.card b{font-size:30px;display:block}.card span{opacity:.75}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:#0d1d31;border:1px solid #1e3854;border-radius:16px;padding:16px;min-height:300px}
+.conv{padding:12px;border:1px solid #1e3854;border-radius:12px;margin-bottom:10px;cursor:pointer}.conv:hover,.conv.active{border-color:#25d366}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#14365a;font-size:12px;margin:2px}
+.chat{background:#0b1a12;border-radius:14px;padding:14px;max-height:430px;overflow:auto}
+.msg{max-width:78%;padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap}
+.agent,.human_agent{background:#075e54;margin-left:auto}.customer{background:#1f2c34}
+.small{font-size:12px;opacity:.75}.timeline{font-size:13px;line-height:1.7}
+.row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}
+</style></head><body>
+<header><div><h1>Dellivery <span>NDR Rescue</span></h1><div class="sub">Save failed deliveries on WhatsApp · Ops Console</div></div>
+<div><button onclick="syncTms()">Sync TMS NDRs</button> <button class="secondary" onclick="newEval()">New Eval Conversation</button></div></header>
+<main>
+<section class="cards" id="cards"></section>
+<div class="filters">
+<select id="fStatus" onchange="load()"><option value="">All status</option><option>awaiting_customer</option><option>rescheduled</option><option>human_takeover</option><option>human_review</option><option>opted_out</option><option>closed_declined</option></select>
+<select id="fReason" onchange="load()"><option value="">All reasons</option><option>address_incomplete</option><option>wrong_address</option><option>customer_unavailable</option><option>phone_unreachable</option><option>cod_refusal</option><option>gate_security</option><option>delivery_reschedule</option><option>refused_by_customer</option></select>
+<select id="fLang" onchange="load()"><option value="">All languages</option><option value="en">English</option><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="ta">Tamil</option></select>
+<input id="fSearch" placeholder="Search AWB / name" oninput="load()">
+</div>
+<div class="grid">
+<section class="panel"><h2>Conversations</h2><div id="list"></div></section>
+<section class="panel" id="detail"><h2>Select a conversation</h2><p class="small">Filters, conversation view, human takeover, timeline and metrics are live.</p></section>
+</div></main>
+<script>
+let current=null,convs=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,o){const r=await fetch(p,o);return r.json();}
+async function load(){
+ const q=new URLSearchParams({status:fStatus.value,reason:fReason.value,language:fLang.value,search:fSearch.value});
+ const d=await api('/api/conversations?'+q);convs=d.data;const m=d.metrics;
+ cards.innerHTML=[['Total',m.total_conversations],['Resolved',m.resolved],['Resolution %',m.resolution_rate+'%'],['Awaiting',m.awaiting_customer],['Human takeover',m.human_takeover],['Opted out',m.opted_out]].map(x=>`<div class="card"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ list.innerHTML=convs.map(c=>`<div class="conv ${current&&current.id===c.id?'active':''}" onclick="selectConv('${c.id}')"><b>${esc(c.awb)}</b> · ${esc(c.customer.name)}<br><span class="pill">${esc(c.status)}</span><span class="pill">${esc(c.failure_reason)}</span><span class="pill">${esc(c.language)}</span><div class="small">${esc(c.customer.phone_masked)} · ${esc(c.next_action)}</div></div>`).join('')||'<p>No conversations</p>';
+ if(current){const f=convs.find(c=>c.id===current.id);if(f)render(f);}
+}
+function selectConv(id){current=convs.find(c=>c.id===id);render(current);load();}
+function render(c){current=c;
+ detail.innerHTML=`<h2>${esc(c.awb)} — ${esc(c.customer.name)}</h2>
+ <span class="pill">${esc(c.status)}</span><span class="pill">${esc(c.failure_reason)}</span><span class="pill">${esc(c.language)}</span><span class="pill">Phone ${esc(c.customer.phone_masked)}</span>
+ <div class="row"><button onclick="takeover(${!c.human_takeover})">${c.human_takeover?'Return to AI agent':'Human takeover'}</button></div>
+ <h3>WhatsApp conversation</h3><div class="chat">${c.messages.map(m=>`<div class="msg ${esc(m.from)}">${esc(m.text)}<div class="small">${esc(m.from)} · ${new Date(m.at).toLocaleString()}</div></div>`).join('')}</div>
+ <div class="row"><input id="custMsg" placeholder="Simulate customer reply e.g. Tomorrow 11 am"><button onclick="sendCustomer()">Customer sends</button></div>
+ <div class="row"><input id="agentMsg" placeholder="Human agent message"><button class="secondary" onclick="sendAgent()">Send as agent</button></div>
+ <h3>Timeline / TMS write-back</h3><div class="timeline">${c.timeline.map(e=>`• ${new Date(e.at).toLocaleString()} — <b>${esc(e.type)}</b>: ${esc(e.detail)}`).join('<br>')}</div>
+ <h3>Extracted slots</h3><pre>${esc(JSON.stringify(c.slots,null,2))}</pre>`;
+}
+async function sendCustomer(){const v=custMsg.value.trim();if(!v)return;await api(`/api/eval/conversations/${current.id}/messages`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:v})});load();}
+async function sendAgent(){const v=agentMsg.value.trim();if(!v)return;await api(`/api/conversations/${current.id}/agent-message`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:v})});load();}
+async function takeover(on){await api(`/api/conversations/${current.id}/takeover`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({human_takeover:on})});load();}
+async function syncTms(){await api('/api/tms/sync',{method:'POST'});load();}
+async function newEval(){const d=await api('/api/eval/conversations',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ndr_id:'NDR-1001'})});current=d.conversation;load();}
+load();
+</script></body></html>

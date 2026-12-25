@@ -1,0 +1,1 @@
+{"description":"Dellivery NDR Rescue - save failed deliveries on WhatsApp","engines":{"node":">=18"},"name":"dellivery-ndr-rescue","private":true,"scripts":{"start":"node server.js","test":"node --test"},"type":"module","version":"1.0.0"}

@@ -1,27 +1,35 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dellivery NDR Rescue — Ops Console</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#07111f;color:#eaf2ff}
-header{padding:22px 28px;background:linear-gradient(120deg,#06281f,#0a2a4a);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-h1{margin:0;font-size:30px}h1 span{color:#25d366}.sub{opacity:.8;margin-top:4px}
-button,select,input{border:1px solid #29435f;background:#10233a;color:#eaf2ff;border-radius:10px;padding:10px 12px}
-button{cursor:pointer;background:#128c4a;border-color:#128c4a;font-weight:700}button.secondary{background:#10233a}
-main{padding:20px 28px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.card{background:#0d1d31;border:1px solid #1e3854;border-radius:16px;padding:16px}.card b{font-size:30px;display:block}.card span{opacity:.75}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
-.grid{display:grid;grid-template-columns:380px 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.panel{background:#0d1d31;border:1px solid #1e3854;border-radius:16px;padding:16px;min-height:300px}
-.conv{padding:12px;border:1px solid #1e3854;border-radius:12px;margin-bottom:10px;cursor:pointer}.conv:hover,.conv.active{border-color:#25d366}
-.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#14365a;font-size:12px;margin:2px}
-.chat{background:#0b1a12;border-radius:14px;padding:14px;max-height:430px;overflow:auto}
-.msg{max-width:78%;padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap}
-.agent,.human_agent{background:#075e54;margin-left:auto}.customer{background:#1f2c34}
-.small{font-size:12px;opacity:.75}.timeline{font-size:13px;line-height:1.7}
-.row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;color:#f4f8ff;background:linear-gradient(135deg,#120a02,#2a1603 50%,#0d0d18);min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 9s ease-in-out infinite alternate;pointer-events:none}@keyframes float{to{transform:translate(60px,40px) scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes shine{to{background-position:200% center}}@keyframes pulse{50%{box-shadow:0 0 0 8px transparent}}
+.wrap{position:relative;max-width:1240px;margin:auto;padding:28px}
+.badge{display:inline-block;padding:7px 14px;border:1px solid #f5c542;border-radius:99px;color:#f5c542;font-weight:800;letter-spacing:.12em;font-size:12px}
+h1{font-size:clamp(38px,6vw,72px);line-height:.95;margin:16px 0;background:linear-gradient(90deg,#f4f8ff,#f5c542,#ff7a18,#f4f8ff);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.sub{color:rgba(244,248,255,.68);font-size:18px;max-width:720px}
+button{border:0;padding:14px 22px;border-radius:99px;font-weight:900;cursor:pointer;background:linear-gradient(90deg,#f5c542,#ff7a18);color:#07120c;transition:.25s}button:hover{transform:translateY(-3px) scale(1.02)}
+button.secondary{background:transparent;color:#f4f8ff;border:1px solid #f5c542}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:28px 0}
+.card,.panel{background:rgba(245,197,66,.08);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.25);animation:rise .7s both;transition:.25s}.card:hover,.panel:hover{transform:translateY(-5px)}
+.card b{font-size:42px;display:block;color:#f5c542}.card span{color:rgba(244,248,255,.68)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.filters>*{flex:1;min-width:160px}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:18px}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.conv{padding:16px;border-radius:18px;margin:12px 0;background:rgba(127,127,127,.12);border:1px solid transparent;cursor:pointer;transition:.2s}.conv:hover,.conv.active{border-color:#f5c542;transform:translateX(5px)}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:rgba(245,197,66,.14);color:#f5c542;font-size:12px;font-weight:800;margin:3px}
+.chat{padding:18px;border-radius:22px;background:rgba(0,0,0,.18);max-height:430px;overflow:auto}
+.msg{max-width:78%;padding:13px 16px;border-radius:20px;margin:10px 0;line-height:1.45;animation:rise .5s both;white-space:pre-wrap}
+.agent,.human_agent{margin-left:auto;background:linear-gradient(135deg,#f5c542,#ff7a18);color:#07120c;border-bottom-right-radius:5px}
+.customer{background:rgba(127,127,127,.22);border-bottom-left-radius:5px}
+.live{width:10px;height:10px;border-radius:50%;background:#f5c542;display:inline-block;box-shadow:0 0 0 0 rgba(245,197,66,.4);animation:pulse 1.6s infinite}
+input,select{width:100%;padding:13px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:rgba(20,12,2,.55);color:#f4f8ff;margin:6px 0}
+.small{font-size:12px;opacity:.75}.timeline{font-size:13px;line-height:1.7}.row{display:flex;gap:8px;margin-top:10px;align-items:center}.row input{flex:1}pre{white-space:pre-wrap}
 </style></head><body>
-<header><div><h1>Dellivery <span>NDR Rescue</span></h1><div class="sub">Save failed deliveries on WhatsApp · Ops Console</div></div>
-<div><button onclick="syncTms()">Sync TMS NDRs</button> <button class="secondary" onclick="newEval()">New Eval Conversation</button></div></header>
-<main>
+<div class="blob" style="width:420px;height:420px;background:#f5c542;left:-120px;top:-120px"></div><div class="blob" style="width:380px;height:380px;background:#ff7a18;right:-100px;top:180px;animation-delay:-4s"></div>
+<div class="wrap"><span class="badge">ROYAL GOLD · OPS CONSOLE</span>
+<h1>Dellivery<br>NDR Rescue</h1><p class="sub"><span class="live"></span> Save failed deliveries on WhatsApp — premium AI ops console, multilingual rescue, human takeover, live TMS write-back.</p>
+<p><button onclick="syncTms()">Sync TMS NDRs →</button> <button class="secondary" onclick="newEval()">New Eval Conversation</button></p>
+
 <section class="cards" id="cards"></section>
 <div class="filters">
 <select id="fStatus" onchange="load()"><option value="">All status</option><option>awaiting_customer</option><option>rescheduled</option><option>human_takeover</option><option>human_review</option><option>opted_out</option><option>closed_declined</option></select>
@@ -32,7 +40,7 @@ main{padding:20px 28px}.cards{display:grid;grid-template-columns:repeat(auto-fit
 <div class="grid">
 <section class="panel"><h2>Conversations</h2><div id="list"></div></section>
 <section class="panel" id="detail"><h2>Select a conversation</h2><p class="small">Filters, conversation view, human takeover, timeline and metrics are live.</p></section>
-</div></main>
+</div></div>
 <script>
 let current=null,convs=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
